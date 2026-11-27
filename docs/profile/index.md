@@ -54,7 +54,7 @@ Você vai ser redirecionado para a sua página de perfil, que vai ter um formato
 
 No topo, além dos seus dados, você encontra:
 
-- **Notificações por email**: se você for **responsável por um prédio**, esse botão liga/desliga o recebimento de e-mails quando uma reserva é criada ou cancelada em um prédio ou sala sob sua responsabilidade. Clique no ícone de interrogação ao lado para ver exatamente o que é notificado:
+- **Notificações por email**: se você for **responsável por um prédio**, esse botão liga/desliga o recebimento de e-mails quando uma reserva é criada ou cancelada em um prédio ou sala sob sua responsabilidade. Para solicitações, o e-mail vai só para os responsáveis pela sala pedida, e solicitações sem sala só notificam o grupo principal do prédio (veja [Solicitações](/scheduling/solicitations/#quem-e-responsavel-por-uma-solicitacao)). Clique no ícone de interrogação ao lado para ver exatamente o que é notificado:
 
 <div style="
   display: flex;

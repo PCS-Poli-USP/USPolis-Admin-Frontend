@@ -10,7 +10,7 @@ next:
 
 # Solicitações
 
-Esta página centraliza os pedidos de reserva de sala feitos por outros usuários (através do botão "Solicitar Sala" no [Mapa de Salas](/allocations/)) que ainda aguardam aprovação.
+Esta página centraliza os pedidos de reserva de sala feitos por outros usuários (através do botão "Solicitar Sala" no [Mapa de Salas](/allocations/)) que ainda aguardam aprovação. Cada usuário vê apenas as solicitações pelas quais é responsável (veja abaixo).
 
 <div style="
   display: flex;
@@ -29,6 +29,30 @@ Esta página centraliza os pedidos de reserva de sala feitos por outros usuário
     "
   />
 </div>
+
+## Quem é responsável por uma solicitação
+
+Cada solicitação é de responsabilidade de quem cuida de uma sala: os grupos dessa sala e quem tem um papel que permite **reservar** nela (ou em todo o prédio). Qual sala vale depende do momento:
+
+1. **Solicitação aprovada:** a sala onde a reserva foi alocada.
+2. **Solicitação pendente com sala escolhida:** a sala que o solicitante pediu.
+3. **Solicitação sem sala:** não há sala definida, então ela fica com o **grupo principal do prédio** e com quem tem um papel que permite reservar no prédio inteiro.
+
+O grupo principal do prédio tem acesso a todas as salas, então ele é responsável por todas as solicitações do prédio. Um grupo que cuida só de algumas salas é responsável apenas pelas solicitações dessas salas.
+
+Essa mesma regra decide três coisas:
+
+| O quê | Quem |
+|---|---|
+| Ver a solicitação nesta página | os responsáveis por ela |
+| Receber o e-mail de solicitação nova ou cancelada | os responsáveis por ela que deixaram as notificações por e-mail ligadas no [perfil](/profile/) |
+| Aprovar ou negar | os responsáveis por ela |
+
+Administradores do sistema veem e podem aprovar todas as solicitações.
+
+::: tip Exemplo
+No prédio da Elétrica, um grupo cuida só da sala B2-03. Uma solicitação para a sala B2-05 aparece e é enviada por e-mail ao grupo principal da Elétrica e aos grupos da B2-05, mas não ao grupo da B2-03. Uma solicitação sem sala vai apenas para o grupo principal.
+:::
 
 ## O que aparece na tela
 
@@ -74,3 +98,14 @@ Ao final, use:
 - **Negar** para recusar o pedido.
 
 O aviso **"Esse horário gerará N conflito(s)"** avisa, antes da decisão, se aprovar aquela solicitação vai gerar sobreposição de horário com outra ocupação da sala — veja [Conflitos](/oferings/conflicts/) para mais detalhes sobre esse tipo de situação.
+
+Ao clicar em **Aprovar** ou **Negar**, uma caixa de confirmação se abre:
+
+- **Aprovar:** você pode escrever uma **mensagem opcional** (até 256 caracteres), por exemplo com instruções de acesso à sala. Ela é enviada junto ao e-mail de aprovação e não fica salva no sistema.
+- **Negar:** a **justificativa** é obrigatória e também vai no e-mail ao solicitante.
+
+Só solicitações pendentes podem ser aprovadas ou negadas, e a decisão não pode ser desfeita.
+
+::: info A sala só é reservada na aprovação
+Enquanto a solicitação está pendente, a sala pedida **não fica ocupada**: ela não aparece no calendário de alocação nem bloqueia outras reservas. Isso vale também quando o solicitante edita a solicitação. A sala só é reservada quando um responsável aprova.
+:::
