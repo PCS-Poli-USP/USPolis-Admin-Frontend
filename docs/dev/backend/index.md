@@ -115,6 +115,8 @@ O backend tenta autenticar de duas formas, nessa ordem:
 
 O frontend usa apenas o cookie. Quando uma requisição chega com o cookie, `is_trusted_cookie_request` (`server/services/security/csrf.py`) confere a origem: requisições que alteram dados vindas de uma origem fora de `ALLOWED_ORIGINS` são recusadas nas rotas autenticadas e atendidas como anônimas nas públicas.
 
+O app Android (o frontend empacotado com o Capacitor, veja [App Android](/dev/frontend/mobile)) faz login por `POST /mobile/authentication/login`. A rota recebe nos headers o `idToken` e o `serverAuthCode` do Google Sign-In nativo, valida o token com o client web (`GOOGLE_AUTH_CLIENT_ID`) e devolve o mesmo cookie `session`, com `SameSite=None`, porque o app roda em `https://localhost`, cross-site em relação à API. Ela fica num router próprio, sem a dependência `google_id_token_authenticate` das outras rotas `/mobile/authentication`, que validam com o client do app antigo (`G_AUTH_CLIENT_ID`). A sessão é criada por `start_user_session` (`server/routes/public/auth_routes.py`), o mesmo helper do `/auth/get-tokens`.
+
 O cookie de sessão tem expiração deslizante de 30 dias, limitada a um máximo absoluto de 90 dias (só um login interativo de verdade reseta esse limite, uma renovação silenciosa não). Detalhes completos estão no `SESSION_MANAGEMENT.md` do repositório do backend.
 
 Além do nível de acesso da rota (tier), existem duas checagens adicionais:

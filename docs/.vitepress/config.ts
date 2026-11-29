@@ -211,7 +211,10 @@ export default {
         {
           text: 'Frontend',
           collapsed: false,
-          items: [{ text: 'Introdução', link: '/dev/frontend' }],
+          items: [
+            { text: 'Introdução', link: '/dev/frontend' },
+            { text: 'App Android', link: '/dev/frontend/mobile' },
+          ],
         },
         {
           text: 'Banco de Dados',

@@ -9,12 +9,12 @@ import {
   FormControl,
   FormLabel,
   Input,
-} from "@chakra-ui/react";
+} from '@chakra-ui/react';
 
-import { useState, useEffect } from "react";
-import useCurriculumsService from "../../../hooks/API/services/useCurriculumsService";
-import { CurriculumResponse } from "../../../models/http/responses/curriculum.response.models";
-import useCustomToast from "../../../hooks/useCustomToast";
+import { useState, useEffect } from 'react';
+import useCurriculumsService from '../../../hooks/API/services/useCurriculumsService';
+import { CurriculumResponse } from '../../../models/http/responses/curriculum.response.models';
+import useCustomToast from '../../../hooks/useCustomToast';
 
 interface Props {
   isOpen: boolean;
@@ -29,11 +29,10 @@ export function EditCurriculumModal({
   curriculum,
   refresh,
 }: Props) {
-
   const curriculumsService = useCurriculumsService();
   const showToast = useCustomToast();
 
-  const [description, setDescription] = useState("");
+  const [description, setDescription] = useState('');
   const [AAC, setAAC] = useState<number | undefined>(undefined);
   const [AEX, setAEX] = useState<number | undefined>(undefined);
   const [codcur, setCodcur] = useState<number | undefined>(undefined);
@@ -66,20 +65,15 @@ export function EditCurriculumModal({
         course_id: curriculum.course_id,
         codcur: codcur ?? 0,
         codhab: codhab ?? 0,
-        description: description.trim(),  
+        description: description.trim(),
         AAC: AAC ?? 0,
         AEX: AEX ?? 0,
       });
 
-      showToast(
-        'Sucesso',
-        'Currículo atualizado com sucesso.',
-        'success',
-      );
+      showToast('Sucesso', 'Currículo atualizado com sucesso.', 'success');
 
       refresh();
       onClose();
-
     } catch (err: unknown) {
       const error = err as any;
 
@@ -96,85 +90,89 @@ export function EditCurriculumModal({
     <Modal isOpen={isOpen} onClose={onClose}>
       <ModalOverlay />
 
-      <ModalContent>
+      <ModalContent
+        maxW={{
+          base: 'calc(100vw - 24px)',
+          md: 'lg',
+        }}
+        maxH='90vh'
+        overflowY='auto'
+      >
         <ModalHeader>Editar Currículo</ModalHeader>
 
         <ModalBody>
-
           <FormControl mb={3}>
             <FormLabel>Descrição</FormLabel>
             <Input
               value={description}
-              placeholder="Ex: 2026 - Piloto"
+              placeholder='Ex: 2026 - Piloto'
               onChange={(e) => setDescription(e.target.value)}
             />
           </FormControl>
 
           <FormControl mb={3}>
-          <FormLabel>AAC</FormLabel>
-          <Input
-            type="number"
-            placeholder="0"
-            value={AAC ?? ''}
-            onChange={(e) =>
-              setAAC(e.target.value ? Number(e.target.value) : undefined)
-            }
-          />
-        </FormControl>
+            <FormLabel>AAC</FormLabel>
+            <Input
+              type='number'
+              placeholder='0'
+              value={AAC ?? ''}
+              onChange={(e) =>
+                setAAC(e.target.value ? Number(e.target.value) : undefined)
+              }
+            />
+          </FormControl>
 
-        <FormControl mb={3}>
-          <FormLabel>AEX</FormLabel>
-          <Input
-            type="number"
-            placeholder="0"
-            value={AEX ?? ''}
-            onChange={(e) =>
-              setAEX(e.target.value ? Number(e.target.value) : undefined)
-            }
-          />
-        </FormControl>
-            <FormControl mb={3}>
+          <FormControl mb={3}>
+            <FormLabel>AEX</FormLabel>
+            <Input
+              type='number'
+              placeholder='0'
+              value={AEX ?? ''}
+              onChange={(e) =>
+                setAEX(e.target.value ? Number(e.target.value) : undefined)
+              }
+            />
+          </FormControl>
+          <FormControl mb={3}>
             <FormLabel>CODCUR</FormLabel>
 
             <Input
-              type="number"
+              type='number'
               value={codcur ?? ''}
               onChange={(e) =>
-                setCodcur(
-                  e.target.value
-                    ? Number(e.target.value)
-                    : undefined
-                )
+                setCodcur(e.target.value ? Number(e.target.value) : undefined)
               }
             />
-            </FormControl>
+          </FormControl>
 
           <FormControl mb={3}>
             <FormLabel>CODHAB</FormLabel>
 
             <Input
-              type="number"
+              type='number'
               value={codhab ?? ''}
               onChange={(e) =>
-                setCodhab(
-                  e.target.value
-                    ? Number(e.target.value)
-                    : undefined
-                )
+                setCodhab(e.target.value ? Number(e.target.value) : undefined)
               }
             />
           </FormControl>
-
         </ModalBody>
 
-        <ModalFooter>
-          <Button mr={3} onClick={handleClose}>
+        <ModalFooter
+          flexDirection={{
+            base: 'column-reverse',
+            md: 'row',
+          }}
+          gap={3}
+        >
+          <Button w={{ base: '100%', md: 'auto' }} onClick={handleClose}>
             Cancelar
           </Button>
 
           <Button
-            colorScheme="blue"
+            colorScheme='blue'
             onClick={handleSubmit}
+            w={{ base: '100%', md: 'auto' }}
             isDisabled={!curriculum}
           >
             Salvar

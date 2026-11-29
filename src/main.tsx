@@ -18,10 +18,17 @@ import AppRoutes from './AppRoutes';
 import { BrowserRouter } from 'react-router-dom';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import { initClarity } from './services/analytics/clarity';
+import { unlockOrientation } from './services/platform/screen-orientation.service';
+import { isCapacitor } from './utils/isCapacitor';
 
 const clientId = import.meta.env.VITE_GOOGLE_AUTH_CLIENT_ID;
 
 initClarity();
+
+// No app Android, libera a rotação de tela.
+if (isCapacitor()) {
+  unlockOrientation();
+}
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <ThemeProvider theme={muiTheme} defaultMode='light'>

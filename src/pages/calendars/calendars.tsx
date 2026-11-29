@@ -329,7 +329,7 @@ function Calendars() {
             <TabPanel px={0}>
               <Skeleton isLoaded={!loadingCalendars}>
                 <SimpleGrid
-                  minChildWidth={'360px'}
+                  minChildWidth={'344px'}
                   spacing={4}
                   alignItems={'stretch'}
                 >

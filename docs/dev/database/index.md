@@ -1,7 +1,7 @@
 ---
 prev:
-  text: 'Frontend'
-  link: '/dev/frontend'
+  text: 'App Android'
+  link: '/dev/frontend/mobile'
 
 next:
   text: 'Tabelas, Modelos e Relacionamentos'

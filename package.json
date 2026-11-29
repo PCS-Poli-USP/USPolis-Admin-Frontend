@@ -4,6 +4,13 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
+    "@capacitor/android": "^8.5.0",
+    "@capacitor/calendar": "^1.0.1",
+    "@capacitor/core": "^8.5.0",
+    "@capacitor/local-notifications": "^8.3.1",
+    "@capacitor/screen-orientation": "^8.0.1",
+    "@capacitor/share": "^8.0.2",
+    "@capawesome/capacitor-google-sign-in": "^0.1.4",
     "@chakra-ui/icons": "^2.2.4",
     "@chakra-ui/react": "^2.10.7",
     "@chakra-ui/theme-tools": "^2.1.2",
@@ -53,6 +60,7 @@
     "yup": "^1.6.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.5.0",
     "@eslint/js": "^9.26.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.0",
@@ -93,7 +101,9 @@
     "docs": "vitepress dev docs --port 3001 --debug",
     "docs:build": "vitepress build docs",
     "docs:serve": "vitepress serve docs",
-    "docs:preview": "vitepress preview docs"
+    "docs:preview": "vitepress preview docs",
+    "cap:sync": "yarn build && cap sync android",
+    "cap:open": "cap open android"
   },
   "browserslist": {
     "production": [

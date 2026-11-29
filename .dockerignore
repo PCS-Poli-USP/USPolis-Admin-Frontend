@@ -10,3 +10,5 @@ certs/
 *.md
 .claude/
 .dockerignore
+android/
+capacitor.config.ts

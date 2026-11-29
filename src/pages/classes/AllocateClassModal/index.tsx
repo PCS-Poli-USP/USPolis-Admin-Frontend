@@ -98,20 +98,24 @@ export function AllocateClassModal({
       closeOnOverlayClick={false}
     >
       <ModalOverlay />
-      <ModalContent>
+      <ModalContent
+        maxW={{ base: 'calc(100vw - 24px)', md: 'xl' }}
+        maxH={'90vh'}
+        overflowY={'auto'}
+      >
         {loggedUser ? (
           <>
             {inputClass ? (
               <>
                 <ModalHeader>
-                  Alocar Turma: {classNumberFromClassCode(inputClass.code)} - {' '}
-                  {inputClass.subject_code}{' ('}{inputClass.subject_name}{')'}
-                <Text>
-                  Vagas:{' '}
-                  <strong>
-                    {inputClass?.vacancies}
-                  </strong>
-                </Text>
+                  Alocar Turma: {classNumberFromClassCode(inputClass.code)} -{' '}
+                  {inputClass.subject_code}
+                  {' ('}
+                  {inputClass.subject_name}
+                  {')'}
+                  <Text>
+                    Vagas: <strong>{inputClass?.vacancies}</strong>
+                  </Text>
                 </ModalHeader>
                 <ModalCloseButton />
                 <ModalBody>

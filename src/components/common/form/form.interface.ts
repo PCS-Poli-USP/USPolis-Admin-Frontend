@@ -1,3 +1,5 @@
+import { ResponsiveValue } from '@chakra-ui/react';
+
 export interface FieldPropsBase {
   name: string;
   placeholder?: string;
@@ -7,11 +9,10 @@ export interface FieldPropsBase {
   ml?: string | number;
   mr?: string | number;
   mb?: string | number;
-  w?: string | number;
+  w?: ResponsiveValue<string | number>;
 }
 
 export interface FieldProps extends FieldPropsBase {
   label: string;
   isLoading?: boolean;
-  
 }
