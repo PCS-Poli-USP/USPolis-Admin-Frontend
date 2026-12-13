@@ -45,6 +45,25 @@ Na ordem, isso sobe `postgres` e `redis`, depois o `backend` (que espera o banco
 - **Já tem Postgres ou os repositórios clonados em outro lugar?** Dá para reaproveitar: tire o `db` de `COMPOSE_PROFILES`, aponte `POSTGRES_HOST` para `host.docker.internal` e use `BACKEND_DIR` / `FRONTEND_DIR` para as suas pastas.
 - **Grafana, Loki e Alloy:** ficam no profile opcional `analytics`, veja [Logs, Grafana e Loki](/dev/observability/).
 
+### Comandos do dia a dia
+
+Rode os comandos `docker compose` na raiz do **USPolis-Admin**, onde estão os arquivos do compose. Dentro de `USPolis-Admin-Frontend` ou `USPolis-Admin-Backend` eles falham com `no configuration file provided: not found`. De qualquer pasta, dá para apontar o projeto pelo nome com `-p uspolis-admin` (por exemplo `docker compose -p uspolis-admin ps`), o que serve para `ps`, `logs`, `restart` e `stop`. Para subir ou recriar serviços, use a raiz, que é onde o `.env` é lido.
+
+| Tarefa | Comando |
+|---|---|
+| Ver o que está no ar, a saúde e as portas | `docker compose ps` |
+| Subir tudo em segundo plano | `docker compose up -d` |
+| Acompanhar o log de um serviço | `docker compose logs -f backend` (ou `frontend`, `docs`) |
+| Reiniciar um serviço | `docker compose restart docs` |
+| Aplicar mudança no `.env` (porta, variável) | `docker compose up -d` (o `restart` não relê o `.env`) |
+| Rodar um comando dentro de um container | `docker compose exec frontend yarn lint` |
+| Parar tudo, mantendo os containers | `docker compose stop` |
+| Listar as imagens do projeto | `docker compose images` |
+
+- **Docs fora do ar com o container `Up`:** se o `docs/.vitepress/config.ts` ficar inválido por um instante (um conflito de merge, por exemplo), o VitePress pode não voltar a servir as páginas, embora o container continue `Up`. Confira com `docker compose logs docs` e resolva com `docker compose restart docs`.
+
+A lista completa (build, banco, backups, produção) está no [OPERACAO.md](https://github.com/PCS-Poli-USP/USPolis-Admin/blob/main/docs/OPERACAO.md).
+
 ### Dados de produção e um segundo stack (staging)
 
 - **Dados reais no dev:** carregue um dump de produção com `./scripts/restore-dump.sh ~/dump-uspolis-AAAAMMDDHHMM.sql` (apaga o banco do dev) e rode `docker compose up -d`: o backend migra os dados até o schema da `develop`. Passo a passo, inclusive como gerar o dump, em [BANCO.md](https://github.com/PCS-Poli-USP/USPolis-Admin/blob/main/docs/BANCO.md#trazer-os-dados-de-produção-para-o-dev-e-o-staging).

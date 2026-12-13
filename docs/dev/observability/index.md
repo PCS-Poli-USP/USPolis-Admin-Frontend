@@ -9,7 +9,7 @@ next:
 
 # Logs, Grafana e Loki
 
-Esta página reúne as ferramentas que mostram o que está acontecendo no USPolis: os arquivos de log do backend, o stack de analytics (**Loki**, **Alloy** e **Grafana**), a tela **Status da API** do Portal Admin, as rotas de health-check e o **Microsoft Clarity** no frontend.
+Esta página reúne as ferramentas que mostram o que está acontecendo no USPolis: os arquivos de log do backend, o stack de analytics (**Loki**, **Alloy** e **Grafana**, mais **Prometheus**, **node-exporter** e **cAdvisor** para os recursos da máquina), a tela **Status da API** do Portal Admin, as rotas de health-check e o **Microsoft Clarity** no frontend.
 
 Detalhes específicos da máquina de produção (caminhos, serviços, segredos) não ficam aqui: estão na página **Documentação do Servidor**, dentro do Portal Admin (`/admin/server-docs`), restrita a administradores.
 
@@ -20,6 +20,7 @@ Detalhes específicos da máquina de produção (caminhos, serviços, segredos) 
 | `logs/api.log` | O que aconteceu numa requisição específica, com corpo de erro | Arquivo no backend | Por tamanho (1 GB × 2 por padrão) |
 | `logs/loki-access-api.log` | Uma linha por requisição, já no formato do Loki | Arquivo no backend | Por tamanho (10 MB × 5) |
 | **Grafana + Loki** | Volume de acessos, rotas mais usadas e mais lentas, erros, usuários ativos | `/analytics/` | 30 dias (`LOKI_RETENTION_PERIOD`) |
+| **Grafana + Prometheus** | Quanta RAM, CPU, disco e rede a máquina e cada container estão usando | `/analytics/` | 30 dias ou 5 GB (`PROMETHEUS_RETENTION`) |
 | **Status da API** | Quais requisições deram erro e os incidentes abertos para elas | Portal Admin → Status da API | 31 dias (`ERROR_METRICS_RETENTION_DAYS`) |
 | **Health-check** | O backend e o banco estão de pé? | `GET /health`, `GET /health/database` | — |
 | **Microsoft Clarity** | Como as pessoas usam as telas (mapas de calor e gravações) | Painel do Clarity | Definida pelo Clarity |
@@ -96,7 +97,7 @@ Depois, `docker compose up -d`. Na primeira vez, o Alloy envia tudo o que já es
 - **Desenvolvimento** (sem nginx): `http://localhost:3030/analytics/`. A porta muda com `GRAFANA_PUBLISHED_PORT`.
 - **Produção**: `https://<domínio>/analytics/`, pelo nginx do stack. Com o profile desligado, esse caminho responde 502 e o resto do site continua funcionando.
 
-Outras variáveis opcionais: `LOKI_RETENTION_PERIOD` (padrão `720h`), `LOKI_MEM_LIMIT`, `GRAFANA_MEM_LIMIT`, `GRAFANA_BIND`.
+Outras variáveis opcionais: `LOKI_RETENTION_PERIOD` (padrão `720h`), `PROMETHEUS_RETENTION` (padrão `30d`), `PROMETHEUS_RETENTION_SIZE` (padrão `5GB`), `LOKI_MEM_LIMIT`, `GRAFANA_MEM_LIMIT`, `PROMETHEUS_MEM_LIMIT`, `GRAFANA_BIND`.
 
 ### Acesso ao Grafana
 
@@ -164,6 +165,38 @@ docker compose exec grafana wget -qO- http://loki:3100/ready
 - **Começar do zero**: apagar os volumes `loki_data` e `alloy_data` apaga todos os logs e faz o Alloy reenviar o que ainda estiver no arquivo. Nunca apague o `grafana_data`, a não ser que queira perder os usuários.
 
 O passo a passo completo está em `analytics/README.md`, no repositório USPolis-Admin.
+
+## Recursos da máquina (Prometheus)
+
+No mesmo profile `analytics`, três serviços acompanham a máquina e os containers:
+
+```
+node-exporter (/proc, /sys e / do host) <──coleta── prometheus <──consulta── grafana
+cadvisor (cgroups e estado do Docker)   <──coleta──┘
+```
+
+| Serviço | O que faz | Estado guardado em |
+|---|---|---|
+| `prometheus` | Coleta os outros dois a cada 30 segundos e guarda 30 dias (ou até 5 GB) | volume `prometheus_data` |
+| `node-exporter` | RAM, CPU, carga, disco, swap e processos mortos por falta de memória (OOM) da máquina | — |
+| `cadvisor` | RAM, CPU, rede e leitura/escrita em disco de cada container | — |
+
+Nenhum publica porta, e os dois coletores leem o host só para leitura. Juntos usaram uns 95 MB no dev; o Prometheus cresce um pouco conforme acumula os 30 dias.
+
+No Grafana, na pasta **USPolis**:
+
+- **USPolis - Máquina**: RAM em uso, CPU, disco `/`, OOM kills, e gráficos de memória (em uso × cache), swap e pressão de memória, CPU por tipo, carga, espaço e leitura/escrita em disco e rede da máquina.
+- **USPolis - Containers**: memória e CPU de cada serviço do compose (`backend`, `postgres`, `grafana`...), quanto cada um já usa do próprio limite de memória, quanto tempo a CPU foi segurada pelo limite, reinícios, OOM, rede e disco. O menu **Stack** escolhe o projeto do compose: `uspolis-admin` ou, com o staging rodando na mesma máquina, `uspolis-staging`.
+
+Os limites comparados nesses painéis são os `*_MEM_LIMIT` e `*_CPUS` do `.env`. Um container perto de 100% do limite de memória, ou com a CPU segurada o tempo todo, pede um limite maior.
+
+Para conferir se a coleta está funcionando:
+
+```bash
+docker compose exec grafana wget -qO- http://prometheus:9090/api/v1/targets | grep -o '"health":"[a-z]*"'
+```
+
+Os três alvos devem aparecer como `"health":"up"`. As consultas PromQL mais úteis estão em `analytics/README.md`.
 
 ## Status da API (Portal Admin)
 
