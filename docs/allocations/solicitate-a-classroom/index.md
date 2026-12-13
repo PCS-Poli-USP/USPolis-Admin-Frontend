@@ -4,8 +4,8 @@ prev:
   link: '/allocations/pdfs'
 
 next:
-  text: 'Encontre suas provas'
-  link: '/find-exams'
+  text: 'Busque no USPolis'
+  link: '/search'
 ---
 
 # Solicitar uma Sala
@@ -98,13 +98,6 @@ O botão "Visualizar" serve para você ver como ficará a sua reserva, ao clicar
     "
   />
 </div>
-
-### Quem recebe sua solicitação
-
-- **Com sala escolhida:** os responsáveis por essa sala e o grupo principal do prédio.
-- **Sem sala:** apenas o grupo principal do prédio, que escolhe a sala na aprovação.
-
-A sala **só é reservada quando a solicitação é aprovada**. Enquanto ela está pendente, inclusive depois de você editá-la, a sala continua livre para outras reservas. Você recebe um e-mail quando sua solicitação for aprovada ou negada, e pode acompanhá-la em [Minhas Solicitações](/profile/solicitations/).
 
 Agora, vamos entrar em detalhes sobre cada tipo de reserva.
 

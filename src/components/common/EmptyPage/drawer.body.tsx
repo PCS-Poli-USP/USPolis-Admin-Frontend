@@ -40,11 +40,12 @@ import {
   MdAddChart,
   MdDevices,
   MdEvent,
+  MdManageSearch,
   MdOutlinePendingActions,
 } from 'react-icons/md';
 import { LuCalendarDays } from 'react-icons/lu';
 import { GiBookCover, GiTeacher, GiGraduateCap } from 'react-icons/gi';
-import { PiChair, PiExamLight } from 'react-icons/pi';
+import { PiChair } from 'react-icons/pi';
 import { BsCalendar3, BsEnvelopeCheck } from 'react-icons/bs';
 import { HiUserGroup } from 'react-icons/hi';
 import { IconType } from 'react-icons';
@@ -52,6 +53,7 @@ import { VscFeedback, VscReport } from 'react-icons/vsc';
 import { GrDocumentText } from 'react-icons/gr';
 import { FaUsersGear } from 'react-icons/fa6';
 import moment from 'moment';
+import { hasRestrictedAccess } from '../../../utils/users/users.formatter';
 
 const DOCS_URL = import.meta.env.VITE_USPOLIS_DOCS_URL;
 
@@ -391,6 +393,14 @@ export default function DrawerBody({ onClose }: DrawerBodyProps) {
                   highlighted={currentPath === '/admin/api-status'}
                 />
                 <DrawerButton
+                  icon={<MdManageSearch />}
+                  to='/admin/search-logs'
+                  text='Registro de Buscas'
+                  replace_location={false}
+                  onClose={onClose}
+                  highlighted={currentPath === '/admin/search-logs'}
+                />
+                <DrawerButton
                   icon={<LuKeyRound />}
                   to='/admin/api-clients'
                   text='Clientes de API'
@@ -435,20 +445,12 @@ export default function DrawerBody({ onClose }: DrawerBodyProps) {
               hidden={!isOpenPublicSection}
             >
               <DrawerButton
-                icon={<PiExamLight />}
-                to='/public/find-exams'
-                text='Encontre suas provas'
-                replace_location={false}
-                onClose={onClose}
-                highlighted={currentPath === '/public/find-exams'}
-              />
-              <DrawerButton
                 icon={<Search2Icon />}
-                to='/public/find-classes'
-                text='Encontre suas aulas'
+                to='/public/search'
+                text='Busque no USPolis'
                 replace_location={false}
                 onClose={onClose}
-                highlighted={currentPath === '/public/find-classes'}
+                highlighted={currentPath === '/public/search'}
               />
               <DrawerButton
                 icon={<BsCalendar3 />}
@@ -461,8 +463,7 @@ export default function DrawerBody({ onClose }: DrawerBodyProps) {
             </ScaleFade>
           </VStack>
 
-          {loggedUser.is_admin ||
-          (loggedUser.buildings && loggedUser.buildings.length > 0) ? (
+          {hasRestrictedAccess(loggedUser) ? (
             <>
               <VStack
                 w={'full'}
