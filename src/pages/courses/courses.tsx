@@ -9,6 +9,7 @@ import {
 
 import { useEffect, useState } from 'react';
 import { AddIcon } from '@chakra-ui/icons';
+import CourseCardList from './CourseCardList';
 
 import PageContent from '../../components/common/PageContent';
 import DataTable from '../../components/common/DataTable/dataTable.component';
@@ -35,8 +36,7 @@ function Courses() {
     onClose: onCloseDelete,
   } = useDisclosure();
 
-  const [selectedCourse, setSelectedCourse] =
-    useState<CourseResponse>();
+  const [selectedCourse, setSelectedCourse] = useState<CourseResponse>();
 
   const [isUpdate, setIsUpdate] = useState(false);
 
@@ -44,6 +44,8 @@ function Courses() {
 
   const [courses, setCourses] = useState<CourseResponse[]>([]);
   const [loading, setLoading] = useState(false);
+  const mobileActionBg = 'uspolis.blue';
+  const mobileActionColor = 'white';
 
   async function fetchCourses() {
     setLoading(true);
@@ -52,16 +54,9 @@ function Courses() {
       const res = await getAll();
       setCourses(res.data);
     } catch (error) {
-      console.error(
-        'Erro ao carregar cursos:',
-        error,
-      );
+      console.error('Erro ao carregar cursos:', error);
 
-      showToast(
-        'Erro',
-        'Não foi possível carregar os cursos.',
-        'error',
-      );
+      showToast('Erro', 'Não foi possível carregar os cursos.', 'error');
     } finally {
       setLoading(false);
     }
@@ -69,17 +64,17 @@ function Courses() {
 
   useEffect(() => {
     fetchCourses();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const navigate = useNavigate();
   const showToast = useCustomToast();
 
-    function handleViewCurriculums(course: CourseResponse) {
+  function handleViewCurriculums(course: CourseResponse) {
     navigate(`/admin/courses/${course.id}/curriculums`, {
-        state: { course },
+      state: { course },
     });
-    }
+  }
 
   function refetchCourses() {
     fetchCourses();
@@ -108,37 +103,26 @@ function Courses() {
     try {
       await deleteById(selectedCourse.id);
 
-      showToast(
-        'Sucesso',
-        'Curso removido com sucesso.',
-        'success',
-      );
+      showToast('Sucesso', 'Curso removido com sucesso.', 'success');
 
       onCloseDelete();
 
       refetchCourses();
     } catch (error) {
-      console.error(
-        'Erro ao remover curso:',
-        error,
-      );
+      console.error('Erro ao remover curso:', error);
 
-      showToast(
-        'Erro',
-        'Não foi possível remover o curso.',
-        'error',
-      );
+      showToast('Erro', 'Não foi possível remover o curso.', 'error');
     }
   }
 
-    const columns = getCourseColumns({
-        handleEditClick,
-        handleDeleteClick,
-        handleViewCurriculums,
-    });
+  const columns = getCourseColumns({
+    handleEditClick,
+    handleDeleteClick,
+    handleViewCurriculums,
+  });
 
   return (
-    <PageContent>
+    <PageContent horizontalScroll>
       <CourseModal
         isOpen={isOpenModal}
         onClose={() => {
@@ -156,32 +140,73 @@ function Courses() {
         onClose={onCloseDelete}
         onConfirm={handleDelete}
         title={`Deseja remover ${selectedCourse?.name}?`}
-        warningText="Essa ação é irreversível."
+        warningText='Essa ação é irreversível.'
       />
 
-      <Box w="100%" overflowX="auto">
-        <Flex align="center">
-          <Text fontSize="4xl" mb={4}>
+      <Box w='100%' minW='344px'>
+        <Flex
+          direction={{ base: 'column', lg: 'row' }}
+          align={{ base: 'stretch', lg: 'center' }}
+          gap={{ base: 3, lg: 0 }}
+          mb={4}
+        >
+          <Text
+            fontSize={{ base: '24px', lg: '4xl' }}
+            color='uspolis.text'
+            lineHeight={1.1}
+          >
             Cursos
           </Text>
 
           <Spacer />
 
           <Button
-            colorScheme="blue"
-            rightIcon={<AddIcon />}
+            display={{ base: 'none', lg: 'inline-flex' }}
+            borderRadius='8px'
+            colorScheme='blue'
+            leftIcon={<AddIcon boxSize='10px' />}
             onClick={handleCreateClick}
+            whiteSpace='nowrap'
+            w={{ base: '100%', lg: 'auto' }}
           >
             Cadastrar
           </Button>
         </Flex>
 
-        <DataTable
-          loading={loading}
-          data={courses}
-          columns={columns}
-          columnPinning={{ left: ['name'], right: ['options'] }}
-        />
+        <Box display={{ base: 'none', lg: 'block' }} w='100%' overflowX='auto'>
+          <DataTable
+            loading={loading}
+            data={courses}
+            columns={columns}
+            columnPinning={{
+              left: ['name'],
+              right: ['options'],
+            }}
+          />
+        </Box>
+        <Box display={{ base: 'block', lg: 'none' }} w='100%'>
+          <CourseCardList
+            courses={courses}
+            loading={loading}
+            handleEditClick={handleEditClick}
+            handleDeleteClick={handleDeleteClick}
+            handleViewCurriculums={handleViewCurriculums}
+            toolbarAction={
+              <Button
+                borderRadius='8px'
+                bg={mobileActionBg}
+                color={mobileActionColor}
+                _hover={{ opacity: 0.88 }}
+                leftIcon={<AddIcon boxSize='10px' />}
+                onClick={handleCreateClick}
+                whiteSpace='nowrap'
+                w='full'
+              >
+                Cadastrar
+              </Button>
+            }
+          />
+        </Box>
       </Box>
     </PageContent>
   );

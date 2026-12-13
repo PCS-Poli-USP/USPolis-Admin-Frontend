@@ -4,8 +4,8 @@ prev:
   link: '/dev/frontend/testing'
 
 next:
-  text: 'Banco de Dados'
-  link: '/dev/database'
+  text: 'App Android'
+  link: '/dev/frontend/mobile'
 ---
 
 # Como adicionar uma funcionalidade

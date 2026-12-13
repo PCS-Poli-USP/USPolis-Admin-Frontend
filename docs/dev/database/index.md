@@ -1,7 +1,7 @@
 ---
 prev:
-  text: 'Frontend › Como adicionar uma funcionalidade'
-  link: '/dev/frontend/new-feature'
+  text: 'App Android'
+  link: '/dev/frontend/mobile'
 
 next:
   text: 'Tabelas, Modelos e Relacionamentos'

@@ -119,8 +119,8 @@ export default function CrawlerJupiterModal({
     >
       <ModalOverlay />
       <ModalContent
-        h={onlySubjects ? 'auto' : 'full'}
-        maxH={'85vh'}
+        maxW={{ base: 'calc(100vw - 24px)', md: '4xl' }}
+        maxH={'90vh'}
         overflowY={'auto'}
       >
         <ModalHeader>

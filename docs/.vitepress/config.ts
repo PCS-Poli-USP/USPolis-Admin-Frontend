@@ -247,6 +247,7 @@ export default {
               text: 'Como adicionar uma funcionalidade',
               link: '/dev/frontend/new-feature',
             },
+            { text: 'App Android', link: '/dev/frontend/mobile' },
           ],
         },
         {

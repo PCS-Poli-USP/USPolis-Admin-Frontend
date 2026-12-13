@@ -70,11 +70,7 @@ export default function CourseModal(props: CourseModalProps) {
       } else {
         await create(values);
 
-        showToast(
-          'Curso criado',
-          'O curso foi criado com sucesso.',
-          'success',
-        );
+        showToast('Curso criado', 'O curso foi criado com sucesso.', 'success');
       }
 
       props.refetch();
@@ -88,11 +84,9 @@ export default function CourseModal(props: CourseModalProps) {
       showToast(
         'Erro',
         err?.response?.data?.detail ??
-          (
-            props.isUpdate
-              ? 'Não foi possível atualizar o curso.'
-              : 'Não foi possível criar o curso.'
-          ),
+          (props.isUpdate
+            ? 'Não foi possível atualizar o curso.'
+            : 'Não foi possível criar o curso.'),
         'error',
       );
     }
@@ -110,89 +104,92 @@ export default function CourseModal(props: CourseModalProps) {
     <Modal isOpen={props.isOpen} onClose={handleClose}>
       <ModalOverlay />
 
-      <ModalContent>
+      <ModalContent
+        maxW={{
+          base: 'calc(100vw - 24px)',
+          md: 'lg',
+        }}
+        maxH='90vh'
+        overflowY='auto'
+      >
         <ModalHeader>
-          {props.isUpdate
-            ? 'Editar Curso'
-            : 'Cadastrar Curso'}
+          {props.isUpdate ? 'Editar Curso' : 'Cadastrar Curso'}
         </ModalHeader>
 
         <ModalCloseButton />
 
         <ModalBody>
           <FormProvider {...form}>
-            <FormControl mb={3}> 
-            <Input
-              name='name'
-              label='Nome'
-              placeholder='Ex: Engenharia Ambiental'
-            />
+            <FormControl mb={3}>
+              <Input
+                name='name'
+                label='Nome'
+                placeholder='Ex: Engenharia Ambiental'
+              />
             </FormControl>
 
-            <FormControl mb={3}> 
-            <Input
-              name='ideal_duration'
-              label='Duração Ideal (em semestres)'
-              type='number'
-              placeholder='0'
-            />
-            </FormControl>
-            
-
-            <FormControl mb={3}> 
-            <Input
-              name='minimal_duration'
-              label='Duração Mínima (em semestres)'
-              type='number'
-              placeholder='0'
-            />
+            <FormControl mb={3}>
+              <Input
+                name='ideal_duration'
+                label='Duração Ideal (em semestres)'
+                type='number'
+                placeholder='0'
+              />
             </FormControl>
 
-            <FormControl mb={3}> 
-            <Input
-              name='maximal_duration'
-              label='Duração Máxima (em semestres)'
-              type='number'
-              placeholder='0'
-            />
+            <FormControl mb={3}>
+              <Input
+                name='minimal_duration'
+                label='Duração Mínima (em semestres)'
+                type='number'
+                placeholder='0'
+              />
             </FormControl>
 
-            <FormControl mb={3}> 
-            <SelectInput
-              name='period'
-              label='Período'
-              options={[
-                {
-                  label: 'Integral',
-                  value:
-                    CoursePeriodType.INTEGRAL,
-                },
-                {
-                  label: 'Matutino',
-                  value:
-                    CoursePeriodType.MORNING,
-                },
-                {
-                  label: 'Vespertino',
-                  value:
-                    CoursePeriodType.AFTERNOON,
-                },
-                {
-                  label: 'Noturno',
-                  value:
-                    CoursePeriodType.EVENING,
-                },
-              ]}
-            />
+            <FormControl mb={3}>
+              <Input
+                name='maximal_duration'
+                label='Duração Máxima (em semestres)'
+                type='number'
+                placeholder='0'
+              />
+            </FormControl>
+
+            <FormControl mb={3}>
+              <SelectInput
+                name='period'
+                label='Período'
+                options={[
+                  {
+                    label: 'Integral',
+                    value: CoursePeriodType.INTEGRAL,
+                  },
+                  {
+                    label: 'Matutino',
+                    value: CoursePeriodType.MORNING,
+                  },
+                  {
+                    label: 'Vespertino',
+                    value: CoursePeriodType.AFTERNOON,
+                  },
+                  {
+                    label: 'Noturno',
+                    value: CoursePeriodType.EVENING,
+                  },
+                ]}
+              />
             </FormControl>
           </FormProvider>
         </ModalBody>
 
-        <ModalFooter>
+        <ModalFooter
+          flexDirection={{ base: 'column-reverse', md: 'row' }}
+          gap={3}
+        >
           <Button
-            mr={3}
             colorScheme='red'
             onClick={handleClose}
+            w={{ base: '100%', md: 'auto' }}
           >
             Cancelar
           </Button>
@@ -200,10 +197,9 @@ export default function CourseModal(props: CourseModalProps) {
           <Button
             colorScheme='blue'
             onClick={handleSave}
+            w={{ base: '100%', md: 'auto' }}
           >
-            {props.isUpdate
-              ? 'Atualizar'
-              : 'Cadastrar'}
+            {props.isUpdate ? 'Atualizar' : 'Cadastrar'}
           </Button>
         </ModalFooter>
       </ModalContent>

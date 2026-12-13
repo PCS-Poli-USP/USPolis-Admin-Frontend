@@ -24,6 +24,7 @@ Para a lista completa de bibliotecas e versões veja [Tecnologias Utilizadas](/d
 | [Formulários, componentes e tema](/dev/frontend/forms-ui) | react-hook-form + Yup, o kit de formulário, tabelas, calendários, tema e modo escuro |
 | [Testes](/dev/frontend/testing) | Vitest, Testing Library e o helper de renderização |
 | [Como adicionar uma funcionalidade](/dev/frontend/new-feature) | O passo a passo de ponta a ponta, do modelo HTTP ao link no menu |
+| [App Android](/dev/frontend/mobile) | O mesmo código empacotado como app Android com o Capacitor: build, login nativo e telas para celular |
 
 ## Como a aplicação sobe
 
@@ -51,7 +52,7 @@ Quase todas as páginas são renderizadas dentro de `src/components/common/Empty
 `vite.config.mts` na raiz do projeto. A extensão `.mts` força o carregamento como ESM nativo, necessário porque o Vitest depende de pacotes ESM-only e o `package.json` não define `"type": "module"`.
 
 - `server.port = 3000` e `server.host = true` (escuta em todas as interfaces, não só `localhost`).
-- HTTPS é ligado **apenas quando `VITE_ENVIROMENT=development`**, lendo `certs/cert.pem` e `certs/key.pem`. Nesse modo, se os arquivos não existirem o servidor não sobe. Com outros valores de `VITE_ENVIROMENT` ele sobe em HTTP puro. No Docker, o `docker/entrypoint.sh` gera os certificados sozinho.
+- HTTPS é ligado **sempre que existem `certs/cert.pem` e `certs/key.pem`**, qualquer que seja o `VITE_ENVIROMENT`. Sem os arquivos, o servidor sobe em HTTP puro. No Docker, o `docker/entrypoint.sh` gera os certificados sozinho.
 - `build.outDir = 'build'`: é essa pasta que o CI/CD copia para o servidor (veja [Configurando seu Ambiente › CI/CD](/dev/enviroment/#o-que-o-ci-cd-faz-de-verdade)).
 - Não há aliases de import (`@/...`): todos os imports são relativos.
 - O plugin `vite-plugin-eslint` roda o ESLint durante o dev server com `failOnError: false` e `failOnWarning: false`. Erros de lint aparecem no terminal, mas **nunca** derrubam o servidor nem o build. Ele é desligado quando `VITEST` está definido, para não poluir a saída dos testes.

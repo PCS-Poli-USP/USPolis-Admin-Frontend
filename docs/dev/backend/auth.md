@@ -32,11 +32,13 @@ response.set_cookie(
     value=token,            # secrets.token_urlsafe(32)
     httponly=True,
     secure=True,
-    samesite="none" if CONFIG.development else "lax",
+    samesite="none" if CONFIG.development else "lax",  # o app Android força "none"
     max_age=SESSION_COOKIE_AGE,  # 90 dias
     path="/",
 )
 ```
+
+O app Android (o frontend empacotado com o Capacitor, veja [App Android](/dev/frontend/mobile)) faz login por `POST /mobile/authentication/login`. A rota recebe nos headers o `idToken` e o `serverAuthCode` do Google Sign-In nativo, valida o token com o client web (`GOOGLE_AUTH_CLIENT_ID`) e devolve o mesmo cookie `session`, com `SameSite=None`, porque o app roda em `https://localhost`, cross-site em relação à API. Ela fica num router próprio, sem a dependência `google_id_token_authenticate` das outras rotas `/mobile/authentication`, que validam com o client do app antigo (`G_AUTH_CLIENT_ID`). A sessão é criada por `start_user_session` (`server/routes/public/auth_routes.py`), o mesmo helper do `/auth/get-tokens`.
 
 O banco **nunca guarda o token**: `UserSession.token_hash` é o SHA-256 dele. O `secure=True` exige HTTPS até em desenvolvimento, e é por isso que o ambiente local precisa de certificados (veja [Configurando seu Ambiente](/dev/enviroment/)).
 
