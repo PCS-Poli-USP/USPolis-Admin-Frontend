@@ -45,7 +45,13 @@ Na ordem, isso sobe `postgres` e `redis`, depois o `backend` (que espera o banco
 - **Já tem Postgres ou os repositórios clonados em outro lugar?** Dá para reaproveitar: tire o `db` de `COMPOSE_PROFILES`, aponte `POSTGRES_HOST` para `host.docker.internal` e use `BACKEND_DIR` / `FRONTEND_DIR` para as suas pastas.
 - **Grafana, Loki e Alloy:** ficam no profile opcional `analytics`, veja [Logs, Grafana e Loki](/dev/observability/).
 
-O passo a passo completo (comandos do dia a dia, logs, testar a configuração de produção localmente, backups) está no `README.md` e em `docs/DOCKER.md` do USPolis-Admin.
+### Dados de produção e um segundo stack (staging)
+
+- **Dados reais no dev:** carregue um dump de produção com `./scripts/restore-dump.sh ~/dump-uspolis-AAAAMMDDHHMM.sql` (apaga o banco do dev) e rode `docker compose up -d`: o backend migra os dados até o schema da `develop`. Passo a passo, inclusive como gerar o dump, em [BANCO.md](https://github.com/PCS-Poli-USP/USPolis-Admin/blob/main/docs/BANCO.md#trazer-os-dados-de-produção-para-o-dev-e-o-staging).
+- **Testar um hotfix da `main` sem sair da `develop`:** dá para rodar, ao lado do dev, um segundo stack (staging) com o código da `main` em worktrees e o seu próprio banco com um dump de produção. Os dois ficam no ar ao mesmo tempo, em portas diferentes (staging em `https://localhost:3100`). Veja [STAGING.md](https://github.com/PCS-Poli-USP/USPolis-Admin/blob/main/docs/STAGING.md).
+- **É opcional e pesa:** o dev usa cerca de 1,3 GB de memória (2 GB com o `analytics`) e o staging mais 1 GB, fora o editor, o navegador e os picos de testes e builds. Com 16 GB de RAM os dois rodam juntos com folga; com 8 GB, prefira um de cada vez (`./scripts/compose-staging.sh stop` libera a memória e mantém o banco) ou só o dev, trocando de branch.
+
+O guia completo do Docker (comandos do dia a dia, logs, testar a configuração de produção localmente, backups, deploy) está dividido por assunto na pasta `docs/` do USPolis-Admin, com o índice no [README](https://github.com/PCS-Poli-USP/USPolis-Admin#documentação).
 
 ## Banco de dados
 
