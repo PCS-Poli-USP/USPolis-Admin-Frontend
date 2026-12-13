@@ -4,9 +4,10 @@ import {
   UpdateBuilding,
 } from '../models/http/requests/building.request.models';
 import { BuildingResponse } from '../models/http/responses/building.response.models';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { sortBuildingsResponse } from '../utils/buildings/building.sorter';
 import useBuildingsService from './API/services/useBuildingsService';
+import BuildingErrorParser from './buildingErrorParser';
 
 const useBuildings = (initialFetch = true) => {
   const service = useBuildingsService();
@@ -14,6 +15,7 @@ const useBuildings = (initialFetch = true) => {
   const [buildings, setBuildings] = useState<BuildingResponse[]>([]);
 
   const showToast = useCustomToast();
+  const errorParser = useMemo(() => new BuildingErrorParser(), []);
 
   const getAllBuildings = useCallback(async () => {
     setLoading(true);
@@ -59,13 +61,13 @@ const useBuildings = (initialFetch = true) => {
           getBuildings();
         })
         .catch((error) => {
-          showToast('Erro', `Erro ao criar prédio: ${error}`, 'error');
+          showToast('Erro', errorParser.parseCreateError(error), 'error');
         })
         .finally(() => {
           setLoading(false);
         });
     },
-    [getBuildings, showToast, service],
+    [getBuildings, showToast, service, errorParser],
   );
 
   const updateBuilding = useCallback(
@@ -78,17 +80,13 @@ const useBuildings = (initialFetch = true) => {
           getBuildings();
         })
         .catch((error) => {
-          showToast(
-            'Erro',
-            `Erro ao atualizar o prédio ${data.name}: ${error}`,
-            'error',
-          );
+          showToast('Erro', errorParser.parseUpdateError(error), 'error');
         })
         .finally(() => {
           setLoading(false);
         });
     },
-    [getBuildings, showToast, service],
+    [getBuildings, showToast, service, errorParser],
   );
 
   const deleteBuilding = useCallback(
@@ -102,14 +100,13 @@ const useBuildings = (initialFetch = true) => {
           getBuildings();
         })
         .catch((error) => {
-          showToast('Erro!', 'Erro ao remover prédio', 'error');
-          console.log(error);
+          showToast('Erro!', errorParser.parseDeleteError(error), 'error');
         })
         .finally(() => {
           setLoading(false);
         });
     },
-    [getBuildings, showToast, service],
+    [getBuildings, showToast, service, errorParser],
   );
 
   useEffect(() => {

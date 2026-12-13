@@ -4,12 +4,19 @@ import {
   UpdateSubject,
 } from '../models/http/requests/subject.request.models';
 import {
+  SubjectAlreadyExistsDetail,
   SubjectResponse,
   SubjectResponseBase,
 } from '../models/http/responses/subject.response.models';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { sortSubjectsResponse } from '../utils/subjects/subjects.sorter';
 import useSubjectsService from './API/services/useSubjectsService';
+import SubjectErrorParser from './subjectErrorParser';
+
+export type CreateSubjectResult =
+  | { status: 'created' }
+  | { status: 'already_exists'; detail: SubjectAlreadyExistsDetail }
+  | { status: 'error' };
 
 const useSubjects = (initialFetch = true) => {
   const service = useSubjectsService();
@@ -18,6 +25,7 @@ const useSubjects = (initialFetch = true) => {
   const [subjectsCore, setSubjectsCore] = useState<SubjectResponseBase[]>([]);
 
   const showToast = useCustomToast();
+  const errorParser = useMemo(() => new SubjectErrorParser(), []);
 
   const getAllSubjects = useCallback(async () => {
     setLoading(true);
@@ -82,50 +90,73 @@ const useSubjects = (initialFetch = true) => {
       });
   }, [showToast, service]);
 
+  /**
+   * When the code already exists (possibly only on buildings the user can't
+   * see), no toast is shown: the caller gets the existing subject's details to
+   * offer adding it to the user's buildings (`addSubjectBuildings`).
+   */
   const createSubject = useCallback(
-    async (data: CreateSubject) => {
+    async (data: CreateSubject): Promise<CreateSubjectResult> => {
       setLoading(true);
-      await service
-        .create(data)
-        .then(() => {
-          showToast(
-            'Sucesso',
-            `Disciplina ${data.name} criada com sucesso!`,
-            'success',
-          );
-          getSubjects();
-        })
-        .catch((error) => {
-          showToast('Erro', `Erro ao criar disciplina: ${error}`, 'error');
-        })
-        .finally(() => {
-          setLoading(false);
-        });
+      try {
+        await service.create(data);
+        showToast(
+          'Sucesso',
+          `Disciplina ${data.name} criada com sucesso!`,
+          'success',
+        );
+        getSubjects();
+        return { status: 'created' };
+      } catch (error) {
+        const detail = errorParser.getAlreadyExistsDetail(error);
+        if (detail) return { status: 'already_exists', detail };
+        showToast('Erro', errorParser.parseCreateError(error), 'error');
+        return { status: 'error' };
+      } finally {
+        setLoading(false);
+      }
     },
-    [getSubjects, showToast, service],
+    [getSubjects, showToast, service, errorParser],
+  );
+
+  const addSubjectBuildings = useCallback(
+    async (id: number, building_ids: number[]): Promise<boolean> => {
+      setLoading(true);
+      try {
+        const response = await service.addBuildings(id, { building_ids });
+        showToast(
+          'Sucesso',
+          `Disciplina ${response.data.code} adicionada ao seu prédio!`,
+          'success',
+        );
+        getSubjects();
+        return true;
+      } catch (error) {
+        showToast('Erro', errorParser.parseAddBuildingsError(error), 'error');
+        return false;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [getSubjects, showToast, service, errorParser],
   );
 
   const updateSubject = useCallback(
-    async (id: number, data: UpdateSubject) => {
+    async (id: number, data: UpdateSubject): Promise<boolean> => {
       setLoading(true);
-      await service
-        .update(id, data)
-        .then(() => {
-          showToast('Sucesso', `Disciplina atualizada com sucesso!`, 'success');
-          getSubjects();
-        })
-        .catch((error) => {
-          showToast(
-            'Erro',
-            `Erro ao atualizar a disciplina ${data.name}: ${error}`,
-            'error',
-          );
-        })
-        .finally(() => {
-          setLoading(false);
-        });
+      try {
+        await service.update(id, data);
+        showToast('Sucesso', `Disciplina atualizada com sucesso!`, 'success');
+        getSubjects();
+        return true;
+      } catch (error) {
+        showToast('Erro', errorParser.parseUpdateError(error), 'error');
+        return false;
+      } finally {
+        setLoading(false);
+      }
     },
-    [getSubjects, showToast, service],
+    [getSubjects, showToast, service, errorParser],
   );
 
   const deleteSubject = useCallback(
@@ -139,14 +170,13 @@ const useSubjects = (initialFetch = true) => {
           getSubjects();
         })
         .catch((error) => {
-          showToast('Erro!', 'Erro ao remover disciplina', 'error');
-          console.log(error);
+          showToast('Erro!', errorParser.parseDeleteError(error), 'error');
         })
         .finally(() => {
           setLoading(false);
         });
     },
-    [getSubjects, showToast, service],
+    [getSubjects, showToast, service, errorParser],
   );
 
   useEffect(() => {
@@ -163,6 +193,7 @@ const useSubjects = (initialFetch = true) => {
     getAllSubjectsActives,
     getSubjects,
     createSubject,
+    addSubjectBuildings,
     updateSubject,
     deleteSubject,
   };

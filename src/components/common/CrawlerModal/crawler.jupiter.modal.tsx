@@ -29,20 +29,25 @@ import { MultiValue } from 'react-select';
 import useBuildings from '../../../hooks/useBuildings';
 import { useEffect, useState } from 'react';
 import { CrawlerType } from '../../../utils/enums/subjects.enum';
+import SubjectValidator from '../../../utils/subjects/subjects.validator';
 import { CalendarResponse } from '../../../models/http/responses/calendar.responde.models';
 import { ModalProps } from '../../../models/interfaces';
 import { MdCheckCircle } from 'react-icons/md';
 import { SubjectResponse } from '../../../models/http/responses/subject.response.models';
-import TooltipSelect, {
-  Option,
-} from '../../../components/common/TooltipSelect';
+import TooltipSelect, { Option } from '../TooltipSelect';
 
 interface CrawlerJupiterModalProps extends ModalProps {
   subjects: SubjectResponse[];
   crawlerType: CrawlerType | undefined;
   setCrawlerType: (type: CrawlerType | undefined) => void;
-  calendars: CalendarResponse[];
-  loadingCalendars: boolean;
+  /**
+   * 'classes' (Turmas page): imports the subjects and their classes.
+   * 'subjects' (Disciplinas page): only creates/updates the subjects and links
+   * them to the building, so no calendars are needed.
+   */
+  mode?: 'classes' | 'subjects';
+  calendars?: CalendarResponse[];
+  loadingCalendars?: boolean;
   onSave: (
     subjectsList: string[],
     building_id: number,
@@ -56,15 +61,16 @@ export default function CrawlerJupiterModal({
   onSave,
   crawlerType,
   setCrawlerType,
-  calendars,
-  loadingCalendars,
+  mode = 'classes',
+  calendars = [],
+  loadingCalendars = false,
   isOpen,
   onClose,
 }: CrawlerJupiterModalProps) {
+  const onlySubjects = mode === 'subjects';
   const { buildings, loading: buildingsLoading } = useBuildings();
 
   const [subjectsList, setSubjectsList] = useState<string[]>([]);
-  const [subjectInput, setSubjectInput] = useState('');
   const [multSubjectInput, setMultSubjectInput] = useState('');
   const [buildingIdSelection, setBuildingIdSelection] = useState<
     number | undefined
@@ -79,17 +85,10 @@ export default function CrawlerJupiterModal({
   }, [buildings]);
 
   function handleAddClick() {
-    if (subjectInput.length === 7 && !subjectsList.includes(subjectInput)) {
-      setSubjectsList((prev) => [...prev, subjectInput.replaceAll(' ', '')]);
-    }
-    setSubjectInput('');
-    if (multSubjectInput.length >= 7) {
-      const formatedInput = multSubjectInput.replaceAll(' ', '');
-      const subjects = formatedInput
-        .split(',')
-        .filter((value) => value.length === 7 && !subjectsList.includes(value));
-      setSubjectsList((prev) => prev.concat(subjects));
-    }
+    const typed = SubjectValidator.parseCodes(multSubjectInput);
+    setSubjectsList((prev) =>
+      prev.concat(typed.filter((code) => !prev.includes(code))),
+    );
     setMultSubjectInput('');
   }
 
@@ -119,15 +118,46 @@ export default function CrawlerJupiterModal({
       scrollBehavior='outside'
     >
       <ModalOverlay />
-      <ModalContent h={'full'} maxH={'85vh'} overflowY={'auto'}>
-        <ModalHeader>Disciplinas e Turmas</ModalHeader>
+      <ModalContent
+        h={onlySubjects ? 'auto' : 'full'}
+        maxH={'85vh'}
+        overflowY={'auto'}
+      >
+        <ModalHeader>
+          {onlySubjects ? 'Importar disciplinas' : 'Disciplinas e Turmas'}
+        </ModalHeader>
         <ModalCloseButton />
         <ModalBody>
           <Flex direction={'column'} gap={'15px'} w={'100%'}>
-            <Text>
-              Escolha as disciplinas que terão suas turmas adicionadas através
-              do Júpiter ou do Janus.
-            </Text>
+            {onlySubjects ? (
+              <>
+                <Text>
+                  Escolha as disciplinas que serão cadastradas ou atualizadas
+                  (nome, créditos e professores) a partir do Júpiter (graduação)
+                  ou do Janus (pós-graduação). As turmas não são importadas:
+                  para isso, use a página de Turmas.
+                </Text>
+                <Text fontSize={'sm'} color={'gray.500'}>
+                  Disciplinas já cadastradas por outros prédios podem ser
+                  digitadas em &quot;Adicionar manualmente&quot;: elas são
+                  adicionadas ao seu prédio, sem perder os prédios atuais.
+                </Text>
+              </>
+            ) : (
+              <>
+                <Text>
+                  Escolha as disciplinas que terão suas turmas adicionadas
+                  através do Júpiter (graduação) ou do Janus (pós-graduação). As
+                  turmas precisam estar públicas no Júpiter/Janus.
+                </Text>
+                <Text fontSize={'sm'} color={'gray.500'}>
+                  Disciplinas que não estão no seu prédio, mesmo as já
+                  cadastradas em outros prédios, podem ser digitadas em
+                  &quot;Adicionar manualmente&quot;: elas são cadastradas ou
+                  adicionadas ao seu prédio junto com as turmas.
+                </Text>
+              </>
+            )}
             <HStack
               gap={'10px'}
               mb={'20px'}
@@ -184,7 +214,7 @@ export default function CrawlerJupiterModal({
                   />
                 </Box>
 
-                <Box w={'100%'}>
+                <Box w={'100%'} hidden={onlySubjects}>
                   <Text>Calendários das turmas:</Text>
                   <TooltipSelect
                     placeholder='Selecione os calendários'
@@ -205,7 +235,7 @@ export default function CrawlerJupiterModal({
 
               <VStack w={'50%'} h={'100%'} alignItems={'flex-start'}>
                 <Box w={'100%'}>
-                  <Text>Selecionar disciplinas já cadastradas:</Text>
+                  <Text>Selecionar disciplinas do seu prédio:</Text>
                   <TooltipSelect
                     isMulti={false}
                     isClearable

@@ -1,5 +1,13 @@
 import DataTable from '../../components/common/DataTable/dataTable.component';
-import { Button, Flex, Spacer, Text, useDisclosure } from '@chakra-ui/react';
+import {
+  Button,
+  Flex,
+  HStack,
+  Spacer,
+  Text,
+  useDisclosure,
+} from '@chakra-ui/react';
+import { LuHand, LuTimer } from 'react-icons/lu';
 import { useContext, useState } from 'react';
 import Dialog from '../../components/common/Dialog/dialog.component';
 import { SubjectResponse } from '../../models/http/responses/subject.response.models';
@@ -10,6 +18,10 @@ import useBuildings from '../../hooks/useBuildings';
 import PageContent from '../../components/common/PageContent';
 import { UsersValidator } from '../../utils/users/users.validator';
 import { appContext } from '../../context/AppContext';
+import useCrawler from '../../hooks/useCrawler';
+import { CrawlerType } from '../../utils/enums/subjects.enum';
+import CrawlerJupiterModal from '../../components/common/CrawlerModal/crawler.jupiter.modal';
+import CrawlerResultModal from '../../components/common/CrawlerModal/crawler.result.modal';
 
 function Subjects() {
   const context = useContext(appContext);
@@ -46,6 +58,37 @@ function Subjects() {
 
   const { buildings } = useBuildings();
 
+  const {
+    isOpen: isOpenCrawlerModal,
+    onOpen: onOpenCrawlerModal,
+    onClose: onCloseCrawlerModal,
+  } = useDisclosure();
+  const {
+    isOpen: isOpenCrawlerResultModal,
+    onOpen: onOpenCrawlerResultModal,
+    onClose: onCloseCrawlerResultModal,
+  } = useDisclosure();
+  const [crawlerType, setCrawlerType] = useState<CrawlerType | undefined>(
+    CrawlerType.JUPITER,
+  );
+  const { loading: isCrawling, result, create: crawl } = useCrawler();
+
+  async function handleCrawlerSave(
+    subjectsList: string[],
+    building_id: number,
+    _calendar_ids: number[],
+    type: CrawlerType,
+  ) {
+    const success = await crawl(building_id, {
+      subject_codes: subjectsList,
+      calendar_ids: [],
+      type,
+      include_classes: false,
+    });
+    if (success) onOpenCrawlerResultModal();
+    getSubjects();
+  }
+
   function handleCreateSubjectButton() {
     setIsUpdateSubject(false);
     onOpenRegisterSubjectModal();
@@ -81,15 +124,45 @@ function Subjects() {
           Disciplinas
         </Text>
         <Spacer />
-        <Button onClick={handleCreateSubjectButton} colorScheme={'blue'}>
-          Cadastrar
-        </Button>
+        <HStack>
+          <Button
+            onClick={handleCreateSubjectButton}
+            variant={'outline'}
+            leftIcon={<LuHand />}
+          >
+            Cadastrar manualmente
+          </Button>
+          <Button
+            onClick={onOpenCrawlerModal}
+            colorScheme={'blue'}
+            leftIcon={<LuTimer />}
+            isLoading={isCrawling}
+            loadingText={'Importando...'}
+          >
+            Importar do Júpiter/Janus
+          </Button>
+        </HStack>
       </Flex>
       <DataTable
         loading={loading}
         data={subjects}
         columns={columns}
         columnPinning={{ left: ['id', 'code'], right: ['options'] }}
+      />
+      <CrawlerJupiterModal
+        mode={'subjects'}
+        subjects={subjects}
+        isOpen={isOpenCrawlerModal}
+        onClose={onCloseCrawlerModal}
+        onSave={handleCrawlerSave}
+        crawlerType={crawlerType}
+        setCrawlerType={setCrawlerType}
+      />
+      <CrawlerResultModal
+        isOpen={isOpenCrawlerResultModal}
+        onClose={onCloseCrawlerResultModal}
+        data={result}
+        type={crawlerType}
       />
       <SubjectModal
         buildings={buildings}

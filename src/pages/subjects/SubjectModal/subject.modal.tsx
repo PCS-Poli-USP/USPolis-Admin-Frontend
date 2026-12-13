@@ -1,6 +1,10 @@
 import {
+  Alert,
+  AlertDescription,
+  AlertIcon,
   Button,
   HStack,
+  Link,
   Modal,
   ModalBody,
   ModalCloseButton,
@@ -11,7 +15,7 @@ import {
   VStack,
 } from '@chakra-ui/react';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { SubjectType } from '../../../utils/enums/subjects.enum';
 import { SubjectForm, SubjectModalProps } from './subject.modal.interface';
 import { FormProvider, useForm } from 'react-hook-form';
@@ -24,7 +28,13 @@ import { MultiSelectInput } from '../../../components/common/form/MultiSelectInp
 import ListInput from '../../../components/common/form/ListInput';
 import { ClassValidator } from '../../../utils/classes/classes.validator';
 import { sortProfessors } from '../../../utils/subjects/subjects.sorter';
-import { SubjectResponse } from '../../../models/http/responses/subject.response.models';
+import {
+  SubjectAlreadyExistsDetail,
+  SubjectResponse,
+} from '../../../models/http/responses/subject.response.models';
+import SubjectExistsDialog from './subject.exists.dialog';
+
+const DOCS_URL = import.meta.env.VITE_USPOLIS_DOCS_URL;
 
 export default function SubjectModal(props: SubjectModalProps) {
   const form = useForm<SubjectForm>({
@@ -33,7 +43,11 @@ export default function SubjectModal(props: SubjectModalProps) {
   });
 
   const { trigger, getValues, reset, clearErrors } = form;
-  const { createSubject, updateSubject } = useSubjects();
+  const { createSubject, updateSubject, addSubjectBuildings, loading } =
+    useSubjects(false);
+  const [existingSubject, setExistingSubject] = useState<
+    SubjectAlreadyExistsDetail | undefined
+  >(undefined);
 
   function formatFormData(data: SubjectForm): CreateSubject {
     const formated_data: CreateSubject = { ...data };
@@ -57,13 +71,42 @@ export default function SubjectModal(props: SubjectModalProps) {
     const isValid = await trigger();
     if (!isValid) return;
     const values = getValues();
+    // On failure the modal stays open with what was typed.
     if (props.isUpdate && props.selectedSubject) {
-      await updateSubject(props.selectedSubject.id, formatFormData(values));
+      const updated = await updateSubject(
+        props.selectedSubject.id,
+        formatFormData(values),
+      );
+      if (!updated) return;
     } else {
-      await createSubject(formatFormData(values));
+      const result = await createSubject(formatFormData(values));
+      if (result.status === 'already_exists') {
+        setExistingSubject(result.detail);
+        return;
+      }
+      if (result.status === 'error') return;
     }
     props.refetch();
     handleCloseModal();
+  }
+
+  async function handleAddExistingSubject() {
+    if (!existingSubject) return;
+    const added = await addSubjectBuildings(
+      existingSubject.subject_id,
+      getValues('building_ids'),
+    );
+    if (!added) return;
+    setExistingSubject(undefined);
+    props.refetch();
+    handleCloseModal();
+  }
+
+  function getSelectedBuildingNames(): string[] {
+    const selected = getValues('building_ids') || [];
+    return props.buildings
+      .filter((building) => selected.includes(building.id))
+      .map((building) => building.name);
   }
 
   function handleCloseModal() {
@@ -94,6 +137,25 @@ export default function SubjectModal(props: SubjectModalProps) {
                 align={'stretch'}
                 w={'full'}
               >
+                {!props.isUpdate && (
+                  <Alert status='info' borderRadius={'md'}>
+                    <AlertIcon />
+                    <AlertDescription fontSize={'sm'}>
+                      Prefira importar do Júpiter/Janus: o botão{' '}
+                      <b>Importar do Júpiter/Janus</b> desta página preenche
+                      nome, créditos e professores, e{' '}
+                      <b>Turmas › Opções › Júpiter/Janus</b> traz também as
+                      turmas.{' '}
+                      <Link
+                        href={`${DOCS_URL}/oferings/subjects/#importar-do-jupiter-janus`}
+                        isExternal
+                        textDecoration={'underline'}
+                      >
+                        Ver passo a passo
+                      </Link>
+                    </AlertDescription>
+                  </Alert>
+                )}
                 <MultiSelectInput
                   label={'Prédios'}
                   name={'building_ids'}
@@ -113,7 +175,7 @@ export default function SubjectModal(props: SubjectModalProps) {
                   label={'Nome da Disciplina'}
                   name={'name'}
                   type={'text'}
-                  placeholder='Código da disciplina'
+                  placeholder='Nome da disciplina'
                 />
 
                 <SelectInput
@@ -160,11 +222,23 @@ export default function SubjectModal(props: SubjectModalProps) {
           <Button onClick={handleCloseModal} mr={'10px'} colorScheme='red'>
             Cancelar
           </Button>
-          <Button colorScheme='blue' onClick={handleSaveClick}>
+          <Button
+            colorScheme='blue'
+            onClick={handleSaveClick}
+            isLoading={loading && !existingSubject}
+          >
             {props.isUpdate ? 'Atualizar' : 'Cadastrar'}
           </Button>
         </ModalFooter>
       </ModalContent>
+      <SubjectExistsDialog
+        isOpen={!!existingSubject}
+        onClose={() => setExistingSubject(undefined)}
+        onConfirm={handleAddExistingSubject}
+        isLoading={loading}
+        detail={existingSubject}
+        targetBuildingNames={existingSubject ? getSelectedBuildingNames() : []}
+      />
     </Modal>
   );
 }

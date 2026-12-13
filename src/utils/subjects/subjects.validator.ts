@@ -6,6 +6,22 @@ export default class SubjectValidator extends CommonValidator {
     return value.length !== 7;
   }
 
+  /**
+   * Splits typed subject codes (separated by commas, semicolons, spaces or
+   * line breaks), trims and uppercases them, and drops empty, invalid and
+   * repeated ones, keeping the typed order.
+   */
+  static parseCodes(value: string): string[] {
+    const codes: string[] = [];
+    value.split(/[\s,;]+/).forEach((raw) => {
+      const code = raw.trim().toUpperCase();
+      if (code && !this.isInvalidCode(code) && !codes.includes(code)) {
+        codes.push(code);
+      }
+    });
+    return codes;
+  }
+
   static isInvalidName(value: string): boolean {
     return this.isEmptyString(value);
   }

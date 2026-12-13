@@ -26,3 +26,14 @@ export interface SubjectCrawlResponse {
   errors: string[];
   update: boolean;
 }
+
+/** `detail` of the 409 returned when creating a subject whose code exists. */
+export interface SubjectAlreadyExistsDetail {
+  message: string;
+  error: 'SUBJECT_ALREADY_EXISTS';
+  subject_id: number;
+  subject_code: string;
+  subject_name: string;
+  building_ids: number[];
+  building_names: string[];
+}
