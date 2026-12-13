@@ -15,7 +15,7 @@ const useBuildings = (initialFetch = true) => {
   const [buildings, setBuildings] = useState<BuildingResponse[]>([]);
 
   const showToast = useCustomToast();
-  const parser = useMemo(() => new BuildingErrorParser(), []);
+  const errorParser = useMemo(() => new BuildingErrorParser(), []);
 
   const getAllBuildings = useCallback(async () => {
     setLoading(true);
@@ -24,13 +24,13 @@ const useBuildings = (initialFetch = true) => {
       .then((response) => {
         setBuildings(response.data.sort(sortBuildingsResponse));
       })
-      .catch((error) => {
-        showToast('Erro', parser.parseGetError(error), 'error');
+      .catch(() => {
+        showToast('Erro', 'Erro ao carregar prédios', 'error');
       })
       .finally(() => {
         setLoading(false);
       });
-  }, [showToast, service, parser]);
+  }, [showToast, service]);
 
   const getBuildings = useCallback(async () => {
     setLoading(true);
@@ -39,13 +39,13 @@ const useBuildings = (initialFetch = true) => {
       .then((response) => {
         setBuildings(response.data.sort(sortBuildingsResponse));
       })
-      .catch((error) => {
-        showToast('Erro', parser.parseGetError(error), 'error');
+      .catch(() => {
+        showToast('Erro', 'Erro ao carregar seus prédios', 'error');
       })
       .finally(() => {
         setLoading(false);
       });
-  }, [showToast, service, parser]);
+  }, [showToast, service]);
 
   const createBuilding = useCallback(
     async (data: CreateBuilding) => {
@@ -61,13 +61,13 @@ const useBuildings = (initialFetch = true) => {
           getBuildings();
         })
         .catch((error) => {
-          showToast('Erro', parser.parseCreateError(error), 'error');
+          showToast('Erro', errorParser.parseCreateError(error), 'error');
         })
         .finally(() => {
           setLoading(false);
         });
     },
-    [getBuildings, showToast, service, parser],
+    [getBuildings, showToast, service, errorParser],
   );
 
   const updateBuilding = useCallback(
@@ -80,13 +80,13 @@ const useBuildings = (initialFetch = true) => {
           getBuildings();
         })
         .catch((error) => {
-          showToast('Erro', parser.parseUpdateError(error), 'error');
+          showToast('Erro', errorParser.parseUpdateError(error), 'error');
         })
         .finally(() => {
           setLoading(false);
         });
     },
-    [getBuildings, showToast, service, parser],
+    [getBuildings, showToast, service, errorParser],
   );
 
   const deleteBuilding = useCallback(
@@ -100,13 +100,13 @@ const useBuildings = (initialFetch = true) => {
           getBuildings();
         })
         .catch((error) => {
-          showToast('Erro!', parser.parseDeleteError(error), 'error');
+          showToast('Erro!', errorParser.parseDeleteError(error), 'error');
         })
         .finally(() => {
           setLoading(false);
         });
     },
-    [getBuildings, showToast, service, parser],
+    [getBuildings, showToast, service, errorParser],
   );
 
   useEffect(() => {

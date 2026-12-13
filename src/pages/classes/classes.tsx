@@ -29,12 +29,12 @@ import CrawlerUpdateModal from './CrawlerUpdateModal/crawler.update.modal';
 import useCrawler from '../../hooks/useCrawler';
 import { appContext } from '../../context/AppContext';
 import { UsersValidator } from '../../utils/users/users.validator';
-import CrawlerResultModal from './CrawlerModal/crawler.result.modal';
+import CrawlerResultModal from '../../components/common/CrawlerModal/crawler.result.modal';
 import { CrawlerType } from '../../utils/enums/subjects.enum';
 import PageHeaderWithFilter from '../../components/common/PageHeaderWithFilter';
 import usePageHeaderWithFilter from '../../components/common/PageHeaderWithFilter/usePageHeaderWithFilter';
 import { LuDownload, LuHand, LuTimer } from 'react-icons/lu';
-import CrawlerJupiterModal from './CrawlerModal/crawler.jupiter.modal';
+import CrawlerJupiterModal from '../../components/common/CrawlerModal/crawler.jupiter.modal';
 import { AddIcon } from '@chakra-ui/icons';
 import { IoTrashBinOutline } from 'react-icons/io5';
 import AllocationReuseModal from './AllocationReuseModal/allocation.reuse.modal';
@@ -182,12 +182,14 @@ function Classes() {
     calendar_ids: number[],
     type: CrawlerType,
   ) {
-    await create(building_id, {
+    const success = await create(building_id, {
       subject_codes: subjectsList,
       calendar_ids,
       type,
     });
-    onOpenJupiterModal();
+    // On failure the error toast explains it; the result modal would show
+    // an empty (or the previous) result.
+    if (success) onOpenJupiterModal();
     getClasses();
     getSubjects();
   }
@@ -224,9 +226,10 @@ function Classes() {
   }
 
   async function handleUpdateJupiterConfirm(codes: string[]) {
-    await update({ subject_codes: codes });
+    if (!crawlerType) return;
+    const success = await update({ subject_codes: codes, type: crawlerType });
     onCloseJupiterUpdateModal();
-    onOpenJupiterModal();
+    if (success) onOpenJupiterModal();
     getClasses();
   }
 

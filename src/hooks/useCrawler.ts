@@ -13,42 +13,40 @@ const useCrawler = () => {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<SubjectCrawlResponse>();
   const showToast = useCustomToast();
-  const parser = useMemo(() => new SubjectErrorParser(), []);
+  const errorParser = useMemo(() => new SubjectErrorParser(), []);
 
   const create = useCallback(
-    async (building_id: number, data: CrawlSubject) => {
+    async (building_id: number, data: CrawlSubject): Promise<boolean> => {
       setLoading(true);
-      await service
-        .crawl(building_id, data)
-        .then((response) => {
-          setResult(response.data);
-        })
-        .catch((error) => {
-          showToast('Erro', parser.parseCrawlError(error), 'error');
-        })
-        .finally(() => {
-          setLoading(false);
-        });
+      try {
+        const response = await service.crawl(building_id, data);
+        setResult(response.data);
+        return true;
+      } catch (error) {
+        showToast('Erro', errorParser.parseCrawlError(error), 'error');
+        return false;
+      } finally {
+        setLoading(false);
+      }
     },
-    [service, showToast, parser],
+    [service, showToast, errorParser],
   );
 
   const update = useCallback(
-    async (data: UpdateCrawlSubject) => {
+    async (data: UpdateCrawlSubject): Promise<boolean> => {
       setLoading(true);
-      await service
-        .updateCrawl(data)
-        .then((response) => {
-          setResult(response.data);
-        })
-        .catch((error) => {
-          showToast('Erro', parser.parseUpdateCrawlError(error), 'error');
-        })
-        .finally(() => {
-          setLoading(false);
-        });
+      try {
+        const response = await service.updateCrawl(data);
+        setResult(response.data);
+        return true;
+      } catch (error) {
+        showToast('Erro', errorParser.parseUpdateCrawlError(error), 'error');
+        return false;
+      } finally {
+        setLoading(false);
+      }
     },
-    [service, showToast, parser],
+    [service, showToast, errorParser],
   );
 
   return {

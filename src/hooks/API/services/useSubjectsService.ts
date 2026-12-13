@@ -1,5 +1,6 @@
 import { AxiosResponse } from 'axios';
 import {
+  AddSubjectBuildings,
   CrawlSubject,
   CreateSubject,
   UpdateCrawlSubject,
@@ -58,6 +59,13 @@ const useSubjectsService = () => {
     return axios.put(`${PREFIX}/${id}`, data);
   };
 
+  const addBuildings = (
+    id: number,
+    data: AddSubjectBuildings,
+  ): Promise<AxiosResponse<SubjectResponse>> => {
+    return axios.post(`${PREFIX}/${id}/buildings`, data);
+  };
+
   const crawl = (
     building_id: number,
     data: CrawlSubject,
@@ -81,6 +89,7 @@ const useSubjectsService = () => {
     create,
     deleteById,
     update,
+    addBuildings,
     crawl,
     updateCrawl,
   };
